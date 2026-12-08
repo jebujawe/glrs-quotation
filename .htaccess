@@ -1,0 +1,16 @@
+# Protect sensitive files and storage
+<FilesMatch "^\.">
+    Require all denied
+</FilesMatch>
+<FilesMatch "(config\.php|db\.php|functions\.php|auth\.php|\.sql)$">
+    Require all denied
+</FilesMatch>
+
+# Disable directory listing
+Options -Indexes
+
+# Block access to storage
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^storage/ - [F,L]
+</IfModule>

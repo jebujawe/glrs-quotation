@@ -1,0 +1,27 @@
+# Caddy / FrankenPHP configuration for the GLRS Quotation System.
+# Vercel forwards HTTP traffic to this container on $PORT (default 80).
+
+{
+	# The admin API is not reachable on Vercel; keep it off.
+	admin off
+	# Vercel terminates TLS and proxies to us over plain HTTP.
+	auto_https off
+}
+
+:{$PORT:80} {
+	root * /app
+	encode zstd gzip
+
+	# Application internals must never be served directly.
+	@protected path /config/* /includes/* /database/* /storage/* /.env /.env.* /Caddyfile* /Dockerfile* /composer.* /.htaccess /.git/*
+	respond @protected 404
+
+	# Executes .php files and serves the static assets (css/js/img) around them.
+	php_server
+
+	# Request logs on stdout so they appear in Vercel's runtime logs.
+	log {
+		output stdout
+		format console
+	}
+}

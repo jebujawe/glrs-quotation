@@ -1,0 +1,25 @@
+# GLRS Quotation System - Vercel container image
+# FrankenPHP (PHP + Caddy) serving the application on port 80.
+FROM dunglas/frankenphp:1-php8.4
+
+# Production PHP defaults (the app still controls display_errors at runtime).
+RUN mv "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini"
+
+# pdo_mysql is required; opcache speeds up repeated requests.
+RUN install-php-extensions pdo_mysql opcache
+
+WORKDIR /app
+COPY . /app
+
+# The FrankenPHP image loads this Caddyfile by default.
+COPY Caddyfile /etc/frankenphp/Caddyfile
+
+# storage/ may be used for local (non-container) runs; make it writable.
+RUN mkdir -p /app/storage && chmod -R 0777 /app/storage
+
+EXPOSE 80
+
+# Start the web server explicitly, pointing at the Caddyfile we copied in.
+# This keeps the image independent of where a given FrankenPHP version looks
+# for its default configuration file.
+CMD ["frankenphp", "run", "--config", "/etc/frankenphp/Caddyfile"]
